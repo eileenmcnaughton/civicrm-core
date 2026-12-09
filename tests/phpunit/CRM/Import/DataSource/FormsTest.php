@@ -61,6 +61,18 @@ class CRM_Import_FormsTest extends CiviUnitTestCase {
   }
 
   /**
+   * Test that a job using a saved template is labelled with the template's mapping name.
+   */
+  public function testJobUsingTemplateIsLabelled(): void {
+    $this->runImportSavingImportTemplate();
+    $this->processForm('CRM_Contribute_Import_Form_DataSource', [
+      'contactType' => 'Organization',
+      'userJobTemplate' => UserJob::get(FALSE)->addWhere('name', '=', 'import_mapping')->execute()->single()['id'],
+    ]);
+    $this->assertSame('mapping', UserJob::get(FALSE)->addWhere('id', '=', $this->userJobID)->execute()->single()['label']);
+  }
+
+  /**
    * Get the values specified as defaults for the form.
    *
    * I originally wanted to make this a public function on `CRM_Core_Form`
